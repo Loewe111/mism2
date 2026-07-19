@@ -1,0 +1,45 @@
+import { playSong, queueSong } from "@/api/spotify";
+import type { Song } from "@/models/song";
+import { useMutation } from "@tanstack/react-query";
+import { useUpdateSong } from "./songHooks";
+
+export function useQueue() {
+    return useMutation({
+        mutationFn: queueSong,
+    });
+}
+
+export function usePlay() {
+    return useMutation({
+        mutationFn: playSong,
+    });
+}
+
+export function useSongActions(song: Song) {
+    const queue = useQueue();
+    const play = usePlay();
+    const updateSong = useUpdateSong();
+
+    return {
+
+        queueLive() {
+            queue.mutate({uri: song.track.uri, instance:"live"});
+        },
+
+        playLive() {
+            play.mutate({uri: song.track.uri, instance:"live"});
+        },
+
+        queuePreview() {
+            queue.mutate({uri: song.track.uri, instance:"preview"});
+        },
+
+        playPreview() {
+            play.mutate({uri: song.track.uri, instance:"preview"});
+        },
+
+        setStars(stars: number) {
+            updateSong.mutate({uri: song.track.uri, updates: {rating: stars}})
+        },
+    };
+}

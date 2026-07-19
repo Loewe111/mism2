@@ -1,0 +1,156 @@
+from fastapi import FastAPI, WebSocket, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
+import spotipy
+import json, uuid
+import config, models
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+spotify = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth(
+    client_id=config.CLIENT_ID,
+    client_secret=config.CLIENT_SECRET,
+    redirect_uri='http://127.0.0.1:8080/callback/',
+    scope=config.SPOTIFY_SCOPES,
+))
+
+@app.get("/api/status")
+def api_status():
+    return {
+        "user": spotify.current_user()
+    }
+
+@app.get("/api/track/{track_id}")
+def api_tracks(track_id: str):
+    try:
+        results = spotify.track(track_id=track_id)
+        return results
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+    
+@app.get("/api/library_playlists")
+def api_library_playlists():
+    try:
+        playlists = []
+        results = spotify.current_user_playlists()
+        playlists.extend(results['items'])
+        while (results['next']):
+            results = spotify.current_user_playlists(offset=results['limit'] + results['offset'] + 1)
+            playlists.extend(results['items'])
+
+        return playlists
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+@app.get("/api/playlist/{playlist_id}")
+def api_playlist(playlist_id: str):
+    try:
+        items = []
+        results = spotify.playlist_items(playlist_id)
+        items.extend(results['items'])
+        while (results['next']):
+            results = spotify.next(results)
+            items.extend(results['items'])
+        
+
+        return [a["item"] for a in items]
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+# TODO Add other options for play
+@app.post("/api/play/{instance}")
+def api_play(uri: str, instance: str):
+    try:
+        spotify.start_playback(uris=[uri])
+    except spotipy.exceptions.SpotifyException:
+        pass
+
+@app.post("/api/queue/{instance}")
+def api_queue(uri: str, instance: str):
+    try:
+        spotify.add_to_queue(uri=uri)
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+metadata = models.MetadataDatabase()
+
+# Metadata
+@app.get("/api/metadata")
+def api_metadata_get():
+    return metadata
+
+@app.get("/api/metadata/tags")
+def api_metadata_tags_get():
+    return list(metadata.tags.values())
+
+@app.post("/api/metadata/tags")
+def api_metadata_tag_create(request: models.CreateTagRequest):
+    tag = models.MetadataTag(
+        id = str(uuid.uuid4()),
+        label = request.label
+    )
+    if (request.color is not None): tag.color = request.color
+    if (request.icon is not None): tag.icon = request.icon
+    metadata.tags[tag.id] = tag
+    return tag
+
+@app.patch("/api/metadata/tags/{tag_id}")
+def api_metadata_tag_patch(tag_id: str, request: models.EditTagRequest):
+    if tag_id not in metadata.tags:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    
+    if request.label is not None:
+        metadata.tags[tag_id].label = request.label
+
+    if request.color is not None:
+        metadata.tags[tag_id].color = request.color
+
+    if request.icon is not None:
+        metadata.tags[tag_id].icon = request.icon
+
+@app.delete("/api/metadata/tags/{tag_id}")
+def api_metadata_tag_delete(tag_id: str):
+    if tag_id not in metadata.tags:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    
+    del metadata.tags[tag_id]
+
+@app.get("/api/metadata/songs")
+def api_metadata_songs_get():
+    return metadata.songs
+
+@app.post("/api/metadata/songs/{uri}")
+@app.put("/api/metadata/songs/{uri}")
+@app.patch("/api/metadata/songs/{uri}")
+def api_metadata_songs_set(uri: str, request: models.SetSongRequest):
+    if not spotify._is_uri(uri):
+        raise HTTPException(status_code=400, detail="Invalid URI")
+
+    if uri not in metadata.songs:
+        metadata.songs[uri] = models.MetadataRecord()
+    
+    if request.rating is not None:
+        metadata.songs[uri].rating = request.rating
+
+    if request.tagIds is not None:
+        for id in request.tagIds:
+            if id not in metadata.tags:
+                raise HTTPException(status_code=400, detail=f"Tag {id} in tagIds does not exist")
+        metadata.songs[uri].tagIds = request.tagIds
+
+    if request.notes is not None:
+        metadata.songs[uri].notes = request.notes
+
+if __name__ == "__main__":
+    uvicorn.run(app)

@@ -1,0 +1,59 @@
+import type { SpotifyPlaylist } from "@/models/spotify/playlist";
+import type { SpotifyTrack } from "@/models/spotify/track";
+
+const API_URL = "http://localhost:8000/api";
+
+export async function getLibraryPlaylists(): Promise<SpotifyPlaylist[]> {
+    const response = await fetch(
+        `${API_URL}/library_playlists`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch playlists");
+    }
+
+    return await response.json();
+}
+
+export async function getPlaylistSongs(id: string): Promise<SpotifyTrack[]> {
+    const response = await fetch(
+        `${API_URL}/playlist/${id}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch playlist songs");
+    }
+    
+    return await response.json();
+}
+
+export interface uriRequest {
+    uri: string;
+    instance: "live"|"preview";
+}
+
+export async function queueSong(request: uriRequest): Promise<boolean> {
+    try {
+        const response = await fetch(
+            `${API_URL}/queue/${request.instance}?uri=${request.uri}`, 
+            { method: "POST" }
+        );
+
+        return response.ok;
+    } catch {
+        return false;
+    }
+}
+
+export async function playSong(request: uriRequest): Promise<boolean> {
+    try {
+        const response = await fetch(
+            `${API_URL}/play/${request.instance}?uri=${request.uri}`, 
+            { method: "POST" }
+        );
+
+        return response.ok;
+    } catch {
+        return false;
+    }
+}
