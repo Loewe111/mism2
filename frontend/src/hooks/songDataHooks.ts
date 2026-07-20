@@ -21,7 +21,8 @@ export function useSongData(tracks: SpotifyTrack[]) {
             let metadata: SongMetadata = {
                 rating: 0,
                 notes: "",
-                tags: []
+                tags: [],
+                tagIds: []
             };
 
             if (record) {
@@ -29,6 +30,7 @@ export function useSongData(tracks: SpotifyTrack[]) {
                     rating: record.rating,
                     notes: record.notes,
                     tags: record.tagIds.map(id => tagMap.get(id)).filter(Boolean) as TagData[],
+                    tagIds: record.tagIds
                 }
             }
 

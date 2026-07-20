@@ -3,6 +3,7 @@ import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { tagIcons, tagStyles } from "./TagStyles";
 import { Pencil, Trash } from "lucide-react";
+import { useSongs } from "@/hooks/songHooks";
 
 interface TagBadgeProps {
     tag: TagData
@@ -27,6 +28,9 @@ export function TagItem({tag, onDeleteTag, onEditTag}: TagItemProps) {
     const color = tagStyles[tag.color];
     const Icon = tagIcons[tag.icon];
 
+    const {data: songs = {}} = useSongs()
+    const count = Object.values(songs).filter((song)=>song.tagIds.includes(tag.id)).length
+
     return (
         <div className="flex items-center gap-2 rounded-lg border p-2 transition-colors hover:bg-card">
             <div className={`${color} p-2 rounded`}>
@@ -37,11 +41,20 @@ export function TagItem({tag, onDeleteTag, onEditTag}: TagItemProps) {
                     {tag.label}
                 </span>
                 <span className="text-muted-foreground truncate text-sm">
-                    {0} Lieder
+                    {count} {count == 1 ? "Lied" : "Lieder"}
                 </span>
             </div>
                 <Button size="icon" variant="destructive" onClick={onDeleteTag}><Trash/></Button>
                 <Button size="icon" variant="secondary" onClick={onEditTag}><Pencil/></Button>
         </div>
+    )
+}
+
+export function TagIcon({tag}: TagBadgeProps) {
+    const color = tagStyles[tag.color];
+    const Icon = tagIcons[tag.icon];
+
+    return (
+        <div className={`p-1 rounded-md ${color}`}><Icon/></div>
     )
 }

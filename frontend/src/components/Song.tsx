@@ -7,6 +7,7 @@ import { useSongActions } from "@/hooks/songActionHooks";
 
 interface SongProps {
     song: Song;
+    onEditSong: () => void;
 }
 
 function formatDuration(ms: number): string {
@@ -25,7 +26,7 @@ function formatDuration(ms: number): string {
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-export default function SongComplex({ song }: SongProps) {
+export default function SongComplex({ song, onEditSong }: SongProps) {
     const actions = useSongActions(song);
 
     return (
@@ -38,7 +39,7 @@ export default function SongComplex({ song }: SongProps) {
                 />
             )}
 
-            <div className="flex flex-col min-w-0 flex-1">
+            <div className="flex flex-col flex-1 min-w-25">
                 <span className="truncate font-medium">
                     {song.track.name}
                 </span>
@@ -52,18 +53,18 @@ export default function SongComplex({ song }: SongProps) {
 
             <div className="flex gap-1">
                 {song.metadata.tags.map((tag)=>(
-                    <TagBadge tag={tag}/>
+                    <TagBadge key={tag.id} tag={tag}/>
                 ))}
             </div>
 
-            <div className="min-w-25 ">
-                <p className="truncate font-medium">
+            <div className="flex flex-col min-w-25">
+                <span className="truncate font-medium">
                     {formatDuration(song.track.duration_ms)}
-                </p>
+                </span>
 
-                <p className="text-muted-foreground truncate text-sm">
+                <span className="text-muted-foreground truncate text-sm">
                     {song.track.album.release_date}
-                </p>
+                </span>
             </div>
 
             <ButtonGroup>
@@ -82,8 +83,8 @@ export default function SongComplex({ song }: SongProps) {
                 <Button size="icon" variant="secondary" onClick={actions.queuePreview}><ListEnd/></Button>
             </ButtonGroup>
 
-            <Button size="icon-sm" variant="outline"><TagPlus/></Button>
-            <Button size="icon-sm" variant="outline"><Ellipsis/></Button>
+            {/* <Button size="icon-sm" variant="outline"><TagPlus/></Button>
+            <Button size="icon-sm" variant="outline" onClick={onEditSong}><Ellipsis/></Button> */}
         </div>
     );
 }

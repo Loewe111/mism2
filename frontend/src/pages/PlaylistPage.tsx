@@ -13,6 +13,7 @@ import { DatabaseX, Headphones, ListEnd, ListMusic, ListVideo, Play, RefreshCcw,
 import { useState } from "react"
 import { useLibraryPlaylists, usePlaylist } from "@/hooks/spotifyHooks"
 import { useFilteredItems } from "@/hooks/useFilteredItems"
+import { SongContextMenu } from "@/components/songContextMenu"
 
 export default function PlaylistPage() {
     const [playlistSearch, setPlaylistSearch] = useState("");
@@ -115,9 +116,11 @@ export default function PlaylistPage() {
                     <>
                         <ScrollArea className="flex-1 min-h-0 rounded">
                             <div className="flex flex-col gap-2">
-                                {filteredSongs && filteredSongs.map((song) => {
-                                    return <SongComplex song={song} onEditSong={()=>{}}/>
-                                })}
+                                {filteredSongs && filteredSongs.map((song) => 
+                                    <SongContextMenu song={song}>
+                                        <SongComplex song={song} onEditSong={()=>{}}/>
+                                    </SongContextMenu>
+                                )}
                             </div>
                         </ScrollArea>
                     </>

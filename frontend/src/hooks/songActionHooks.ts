@@ -41,5 +41,26 @@ export function useSongActions(song: Song) {
         setStars(stars: number) {
             updateSong.mutate({uri: song.track.uri, updates: {rating: stars}})
         },
+
+        addTag(tagId: string) {
+            const tags = song.metadata.tagIds;
+            if (!tags.includes(tagId)) {
+                tags.push(tagId);
+            }
+            updateSong.mutate({uri: song.track.uri, updates: {tagIds: tags}})
+        },
+
+        removeTag(tagId: string) {
+            const tags = song.metadata.tagIds.filter(v => v !== tagId)
+            updateSong.mutate({uri: song.track.uri, updates: {tagIds: tags}})
+        },
+
+        toggleTag(tagId: string, value: boolean) {
+            if (value) {
+                this.addTag(tagId);
+            } else {
+                this.removeTag(tagId);
+            }
+        },
     };
 }

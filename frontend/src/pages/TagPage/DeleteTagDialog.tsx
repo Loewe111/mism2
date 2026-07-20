@@ -1,4 +1,4 @@
-import TagBadge from "@/components/Tag";
+import TagInline from "@/components/Tag";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import type { TagData } from "@/models/metadata/Tag";
@@ -24,7 +24,7 @@ export function DeleteTagDialog({tag, open, onOpenChange, onConfirm, isDeleting}
                     </AlertDialogMedia>
                     <AlertDialogTitle>Tag löschen?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Der Tag <TagBadge tag={tag}/> und alle Verweise werden permanent gelöscht.
+                        Der Tag <TagInline tag={tag}/> und alle Verweise werden permanent gelöscht.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
 
