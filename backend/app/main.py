@@ -123,6 +123,10 @@ def api_metadata_tag_patch(tag_id: str, request: models.EditTagRequest):
 def api_metadata_tag_delete(tag_id: str):
     if tag_id not in metadata.tags:
         raise HTTPException(status_code=404, detail="Tag not found")
+
+    for song in metadata.songs:
+        while tag_id in metadata.songs[song].tagIds:
+            metadata.songs[song].tagIds.remove(tag_id)
     
     del metadata.tags[tag_id]
 
