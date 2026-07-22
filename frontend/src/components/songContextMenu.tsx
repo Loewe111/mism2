@@ -48,6 +48,7 @@ export function SongContextMenu({children, song}: songContextMenuProps) {
                                 {tag.label}
                             </ContextMenuCheckboxItem>
                         )}
+                        {!tags.length && <ContextMenuItem disabled>Keine Tags</ContextMenuItem>}
                     </ContextMenuSubContent>
                 </ContextMenuSub>
                 <div className="py-1 flex items-center justify-around">
@@ -71,7 +72,7 @@ export function SongContextMenu({children, song}: songContextMenuProps) {
                     <ContextMenuItem onClick={()=>songActions.queuePreview()}><ListEnd/>Warteschlange</ContextMenuItem>
                 </ContextMenuGroup>
                 <ContextMenuSeparator/>
-                <ContextMenuItem variant="destructive">
+                <ContextMenuItem variant="destructive" onClick={()=>songActions.deleteMetadata()}>
                     <Trash2/>Aus Bibliothek entfernen
                 </ContextMenuItem>
             </ContextMenuContent>

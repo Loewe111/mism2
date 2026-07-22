@@ -96,7 +96,7 @@ export async function setSong({uri, data}: { uri: string, data: SongMetadataReco
     return response.json();
 }
 
-export async function updateSong({uri, updates}: {uri: string, updates: Partial<SongMetadataRecord>}): Promise<SongMetadataRecord> {
+export async function updateSong({uri, updates}: {uri: string, updates: Partial<SongMetadataRecord>}) {
     const response = await fetch(
         `${API}/metadata/songs/${uri}`,
         {
@@ -105,6 +105,23 @@ export async function updateSong({uri, updates}: {uri: string, updates: Partial<
                 "Content-Type": "application/json",
             },
             body: JSON.stringify(updates),
+        }
+    );
+
+    if (!response.ok)
+        throw new Error("Failed");
+
+    return response.json();
+}
+
+export async function deleteSong({uri}: {uri: string}) {
+    const response = await fetch(
+        `${API}/metadata/songs/${uri}`,
+        {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+            },
         }
     );
 

@@ -1,7 +1,7 @@
 import { playSong, queueSong } from "@/api/spotify";
 import type { Song } from "@/models/song";
 import { useMutation } from "@tanstack/react-query";
-import { useUpdateSong } from "./songHooks";
+import { useDeleteSong, useUpdateSong } from "./songHooks";
 
 export function useQueue() {
     return useMutation({
@@ -19,6 +19,7 @@ export function useSongActions(song: Song) {
     const queue = useQueue();
     const play = usePlay();
     const updateSong = useUpdateSong();
+    const deleteSong = useDeleteSong();
 
     return {
 
@@ -66,5 +67,10 @@ export function useSongActions(song: Song) {
                 this.removeTag(tagId);
             }
         },
+
+        deleteMetadata() {
+            deleteSong.mutate({uri: song.track.uri})
+
+        }
     };
 }
