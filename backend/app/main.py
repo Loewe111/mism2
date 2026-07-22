@@ -4,6 +4,7 @@ import uvicorn
 import spotipy
 import json, uuid
 import config, models
+import database
 
 app = FastAPI()
 
@@ -83,7 +84,7 @@ def api_queue(uri: str, instance: str):
     except spotipy.exceptions.SpotifyException as e:
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
 
-metadata = models.MetadataDatabase()
+metadata: models.MetadataDatabase = database.load_database()
 
 # Metadata
 @app.get("/api/metadata")
@@ -103,6 +104,7 @@ def api_metadata_tag_create(request: models.CreateTagRequest):
     if (request.color is not None): tag.color = request.color
     if (request.icon is not None): tag.icon = request.icon
     metadata.tags[tag.id] = tag
+    database.save_database(metadata)
     return tag
 
 @app.patch("/api/metadata/tags/{tag_id}")
@@ -119,6 +121,8 @@ def api_metadata_tag_patch(tag_id: str, request: models.EditTagRequest):
     if request.icon is not None:
         metadata.tags[tag_id].icon = request.icon
 
+    database.save_database(metadata)
+
 @app.delete("/api/metadata/tags/{tag_id}")
 def api_metadata_tag_delete(tag_id: str):
     if tag_id not in metadata.tags:
@@ -129,6 +133,8 @@ def api_metadata_tag_delete(tag_id: str):
             metadata.songs[song].tagIds.remove(tag_id)
     
     del metadata.tags[tag_id]
+    
+    database.save_database(metadata)
 
 @app.get("/api/metadata/songs")
 def api_metadata_songs_get():
@@ -155,6 +161,18 @@ def api_metadata_songs_set(uri: str, request: models.SetSongRequest):
 
     if request.notes is not None:
         metadata.songs[uri].notes = request.notes
+
+    database.save_database(metadata)
+
+@app.delete("/api/metadata/songs/{uri}")
+def api_metadata_songs_delete(uri: str):
+    if not spotify._is_uri(uri):
+        raise HTTPException(status_code=400, detail="Invalid URI")
+
+    if uri in metadata.songs:
+        del metadata.songs[uri]
+
+    database.save_database(metadata)
 
 if __name__ == "__main__":
     uvicorn.run(app)
