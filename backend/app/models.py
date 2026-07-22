@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel, Field
 
 class MetadataTag(BaseModel):
@@ -14,6 +15,10 @@ class MetadataRecord(BaseModel):
 class MetadataDatabase(BaseModel):
     tags: dict[str, MetadataTag] = Field(default_factory=dict)
     songs: dict[str, MetadataRecord] = Field(default_factory=dict)
+
+class CachedTrack(BaseModel):
+    track: dict  # replace with your SpotifyTrack model
+    updated: datetime
 
 # API Models
 

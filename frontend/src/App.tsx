@@ -5,11 +5,15 @@ import type { Tab } from "./models/tab"
 import PlaylistPage from "./pages/PlaylistPage";
 import SearchPage from "./pages/SearchPage";
 import TagPage from "./pages/TagPage/TagPage";
+import LibraryPage from "./pages/LibraryPage/LibraryPage";
 
 export function App() {
     const [tab, setTab] = useState<Tab>("tags");
 
     function getMainContent(selectedTab: Tab) {
+        if (tab === "library") {
+            return <LibraryPage/>
+        }
         if (tab === "playlists") {
             return <PlaylistPage/>
         }

@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useTags() {
     return useQuery({
-        queryKey: ["tags"],
+        queryKey: ["metadata", "tags"],
         queryFn: getTags,
+        staleTime: 1 * 60 * 1000
     });
 }
 
@@ -15,7 +16,7 @@ export function useCreateTag() {
         mutationFn: createTag,
         onSuccess() {
             queryClient.invalidateQueries({
-                queryKey: ["tags"],
+                queryKey: ["metadata", "tags"],
             });
         }
     });
@@ -28,7 +29,7 @@ export function useDeleteTag() {
         mutationFn: deleteTag,
         onSuccess() {
             queryClient.invalidateQueries({
-                queryKey: ["tags"],
+                queryKey: ["metadata", "tags"],
             });
         }
     });
@@ -41,7 +42,7 @@ export function useUpdateTag() {
         mutationFn: updateTag,
         onSuccess() {
             queryClient.invalidateQueries({
-                queryKey: ["tags"],
+                queryKey: ["metadata", "tags"],
             });
         }
     })

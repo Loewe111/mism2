@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useSongs() {
     return useQuery({
-        queryKey: ["songs"],
+        queryKey: ["metadata", "songs"],
         queryFn: getSongs,
+        staleTime: 1 * 60 * 1000
     });
 }
 
@@ -15,7 +16,7 @@ export function useUpdateSong() {
         mutationFn: updateSong,
         onSuccess() {
             queryClient.invalidateQueries({
-                queryKey: ["songs"],
+                queryKey: ["metadata", "songs"],
             });
         }
     });
@@ -28,7 +29,7 @@ export function useDeleteSong() {
         mutationFn: deleteSong,
         onSuccess() {
             queryClient.invalidateQueries({
-                queryKey: ["songs"],
+                queryKey: ["metadata", "songs"],
             });
         }
     });

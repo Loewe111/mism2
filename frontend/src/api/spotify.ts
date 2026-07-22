@@ -57,3 +57,15 @@ export async function playSong(request: uriRequest): Promise<boolean> {
         return false;
     }
 }
+
+export async function getLibrary(): Promise<SpotifyTrack[]> {
+    const response = await fetch(
+        `${API_URL}/library/`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch library");
+    }
+
+    return await response.json();
+}

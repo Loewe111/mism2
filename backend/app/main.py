@@ -4,7 +4,7 @@ import uvicorn
 import spotipy
 import json, uuid
 import config, models
-import database
+import database, spotify_cache
 
 app = FastAPI()
 
@@ -133,7 +133,7 @@ def api_metadata_tag_delete(tag_id: str):
             metadata.songs[song].tagIds.remove(tag_id)
     
     del metadata.tags[tag_id]
-    
+
     database.save_database(metadata)
 
 @app.get("/api/metadata/songs")
@@ -173,6 +173,34 @@ def api_metadata_songs_delete(uri: str):
         del metadata.songs[uri]
 
     database.save_database(metadata)
+
+# Get Spotify Tracks for songs in metadata
+@app.get("/api/library/")
+def api_library_get():
+    result = []
+    uncached_tracks = []
+
+    for uri, data in metadata.songs.items():
+        cached = spotify_cache.get_cached(uri=uri)
+        if cached:
+            result.append(cached)
+
+        else:
+            uncached_tracks.append(uri)
+
+    if uncached_tracks:
+        for chunk in spotify_cache.chunk_list(uncached_tracks, 50):
+            tracks = spotify.tracks(
+                chunk
+            )
+
+            for track in tracks['tracks']:
+                uri = track['uri']
+                spotify_cache.set_cached(uri=uri, track=track)
+
+                result.append(track)
+
+    return result
 
 if __name__ == "__main__":
     uvicorn.run(app)
