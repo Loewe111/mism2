@@ -1,9 +1,7 @@
-import SongComplex from "@/components/Song";
-import { SongContextMenu } from "@/components/songContextMenu";
+import SongList from "@/components/SongList";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
 import { useSongData } from "@/hooks/songDataHooks";
 import { useSearch } from "@/hooks/spotifyHooks";
@@ -54,15 +52,7 @@ export default function SearchPage() {
             }
 
             {songsVisible &&
-                <ScrollArea className="flex-1 min-h-0 rounded">
-                    <div className="flex flex-col gap-2">
-                        {songs && songs.map((song) => 
-                            <SongContextMenu song={song} key={song.track.uri}>
-                                <SongComplex song={song}/>
-                            </SongContextMenu>
-                        )}
-                    </div>
-                </ScrollArea>
+                <SongList songs={songs}/>
             }
         </div>
     )
