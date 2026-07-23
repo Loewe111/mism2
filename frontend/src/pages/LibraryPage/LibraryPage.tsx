@@ -1,15 +1,13 @@
-import SongComplex from "@/components/Song"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Field } from "@/components/ui/field"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import { useSongData } from "@/hooks/songDataHooks"
 import { DatabaseX, Music, XIcon } from "lucide-react"
 import { useState } from "react"
 import { useLibrary } from "@/hooks/spotifyHooks"
 import { useFilteredItems } from "@/hooks/useFilteredItems"
-import { SongContextMenu } from "@/components/songContextMenu"
+import SongList from "@/components/SongList"
 
 export default function LibraryPage() {
     const [songSearch, setSongSearch] = useState("");
@@ -58,17 +56,7 @@ export default function LibraryPage() {
                     </Empty>
                 }
                 {songsVisible && songs.length > 0 &&
-                    <>
-                        <ScrollArea className="flex-1 min-h-0 rounded">
-                            <div className="flex flex-col gap-2">
-                                {filteredSongs && filteredSongs.map((song) => 
-                                    <SongContextMenu song={song} key={song.track.uri}>
-                                        <SongComplex song={song}/>
-                                    </SongContextMenu>
-                                )}
-                            </div>
-                        </ScrollArea>
-                    </>
+                    <SongList songs={filteredSongs}/>
                 }
             </div>
         </div>

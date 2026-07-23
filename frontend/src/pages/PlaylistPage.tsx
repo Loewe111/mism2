@@ -1,5 +1,4 @@
 import Playlist from "@/components/Playlist"
-import SongComplex from "@/components/Song"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
@@ -13,7 +12,7 @@ import { DatabaseX, Headphones, ListEnd, ListMusic, ListVideo, Play, RefreshCcw,
 import { useState } from "react"
 import { useLibraryPlaylists, usePlaylist } from "@/hooks/spotifyHooks"
 import { useFilteredItems } from "@/hooks/useFilteredItems"
-import { SongContextMenu } from "@/components/songContextMenu"
+import SongList from "@/components/SongList"
 
 export default function PlaylistPage() {
     const [playlistSearch, setPlaylistSearch] = useState("");
@@ -113,17 +112,7 @@ export default function PlaylistPage() {
                     </Empty>
                 }
                 {!playlistsLoading && !playlistsLoadingError && tracks.length > 0 &&
-                    <>
-                        <ScrollArea className="flex-1 min-h-0 rounded">
-                            <div className="flex flex-col gap-2">
-                                {filteredSongs && filteredSongs.map((song) => 
-                                    <SongContextMenu song={song} key={song.track.uri}>
-                                        <SongComplex song={song}/>
-                                    </SongContextMenu>
-                                )}
-                            </div>
-                        </ScrollArea>
-                    </>
+                    <SongList songs={filteredSongs}/>
                 }
             </div>
         </div>

@@ -4,6 +4,7 @@ import { Button } from "./ui/button";
 import { ButtonGroup } from "./ui/button-group";
 import TagBadge from "./Tag";
 import { useSongActions } from "@/hooks/songActionHooks";
+import React from "react";
 
 interface SongProps {
     song: Song;
@@ -29,12 +30,13 @@ export default function SongComplex({ song }: SongProps) {
     const actions = useSongActions(song);
 
     return (
-        <div className="flex items-center gap-2 rounded-lg border p-2 transition-colors hover:bg-card">
+        <div className="flex items-center gap-2 rounded-lg border p-2 transition-colors hover:bg-card h-16">
             {song.track.album.images?.[0] && (
                 <img
                     src={song.track.album.images[0].url}
                     alt={song.track.name}
-                    className="h-10 w-10 rounded object-cover"
+                    className="h-12 w-12 rounded object-cover"
+                    loading="lazy"
                 />
             )}
 
