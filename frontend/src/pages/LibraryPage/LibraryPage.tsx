@@ -51,8 +51,8 @@ export default function LibraryPage() {
                         <ScrollArea className="flex-1 min-h-0 rounded">
                             <div className="flex flex-col gap-2">
                                 {filteredSongs && filteredSongs.map((song) => 
-                                    <SongContextMenu song={song}>
-                                        <SongComplex song={song} onEditSong={()=>{}}/>
+                                    <SongContextMenu song={song} key={song.track.uri}>
+                                        <SongComplex song={song}/>
                                     </SongContextMenu>
                                 )}
                             </div>

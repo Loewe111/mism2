@@ -1,4 +1,4 @@
-import { Ban, Ellipsis, Headphones, ListEnd, ListVideo, Star, TagPlus } from "lucide-react";
+import { Ban, Headphones, ListEnd, ListVideo, Star } from "lucide-react";
 import type { Song } from "../models/song";
 import { Button } from "./ui/button";
 import { ButtonGroup } from "./ui/button-group";
@@ -7,7 +7,6 @@ import { useSongActions } from "@/hooks/songActionHooks";
 
 interface SongProps {
     song: Song;
-    onEditSong: () => void;
 }
 
 function formatDuration(ms: number): string {
@@ -26,7 +25,7 @@ function formatDuration(ms: number): string {
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-export default function SongComplex({ song, onEditSong }: SongProps) {
+export default function SongComplex({ song }: SongProps) {
     const actions = useSongActions(song);
 
     return (
@@ -69,7 +68,7 @@ export default function SongComplex({ song, onEditSong }: SongProps) {
 
             <ButtonGroup>
                 {[1, 2, 3, 4, 5].map((star) => (
-                    <Button size="icon-sm" variant="outline" onClick={()=>actions.setStars(star)}>
+                    <Button size="icon-sm" variant="outline" onClick={()=>actions.setStars(star)} key={star}>
                         <Star className={song.metadata.rating >= star ? 'fill-yellow-500 stroke-yellow-500':''}/>
                     </Button>
                 ))}
