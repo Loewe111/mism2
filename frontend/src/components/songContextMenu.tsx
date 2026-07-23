@@ -5,9 +5,8 @@ import { ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGr
 import { useSongActions } from "@/hooks/songActionHooks";
 import { useTags } from "@/hooks/tagHooks";
 import { TagIcon } from "./Tag";
-import { Ban, Headphones, ListEnd, Star, Trash2 } from "lucide-react";
+import { Headphones, ListEnd, Star, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
-import { ButtonGroup } from "./ui/button-group";
 import { Badge } from "./ui/badge";
 
 interface songContextMenuProps {

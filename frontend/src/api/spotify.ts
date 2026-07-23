@@ -58,6 +58,7 @@ export async function playSong(request: uriRequest): Promise<boolean> {
     }
 }
 
+/** Get Spotify Tracks for all songs with Metadata */
 export async function getLibrary(): Promise<SpotifyTrack[]> {
     const response = await fetch(
         `${API_URL}/library/`
@@ -67,5 +68,19 @@ export async function getLibrary(): Promise<SpotifyTrack[]> {
         throw new Error("Failed to fetch library");
     }
 
+    return await response.json();
+}
+
+export async function getSearch(query: string): Promise<SpotifyTrack[]> {
+    if (!query.trim()) return [];
+
+    const response = await fetch(
+        `${API_URL}/search/?query=${query}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch search");
+    }
+    
     return await response.json();
 }

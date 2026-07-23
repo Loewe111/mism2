@@ -1,6 +1,4 @@
 import { tagIcons, type TagIcon } from "@/models/metadata/Tag";
-import { Paintbrush } from "lucide-react";
-import { tagStyles } from "./TagStyles";
 import { tagIcons as tagIcons_ } from "./TagStyles";
 
 interface TagIconPickerProps {

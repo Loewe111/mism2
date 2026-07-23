@@ -84,6 +84,14 @@ def api_queue(uri: str, instance: str):
     except spotipy.exceptions.SpotifyException as e:
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
 
+@app.get("/api/search")
+def api_spotify_search(query: str):
+    try:
+        results = spotify.search(q=query, type="track", limit=10)
+        return results['tracks']['items']
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
 metadata: models.MetadataDatabase = database.load_database()
 
 # Metadata
