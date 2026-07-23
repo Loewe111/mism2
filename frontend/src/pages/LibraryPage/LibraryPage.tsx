@@ -5,7 +5,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import { useSongData } from "@/hooks/songDataHooks"
-import { DatabaseX, XIcon } from "lucide-react"
+import { DatabaseX, Music, XIcon } from "lucide-react"
 import { useState } from "react"
 import { useLibrary } from "@/hooks/spotifyHooks"
 import { useFilteredItems } from "@/hooks/useFilteredItems"
@@ -20,7 +20,7 @@ export default function LibraryPage() {
 
     const filteredSongs = useFilteredItems( songs, songSearch, (song) => song.track.name );
 
-    const songsVisible = !songsLoading && !songsLoadingError && tracks.length > 0;
+    const songsVisible = !songsLoading && !songsLoadingError;
 
     return (
         <div className="flex w-full gap-3 min-h-0">
@@ -46,7 +46,18 @@ export default function LibraryPage() {
                         </EmptyHeader>
                     </Empty>
                 }
-                {songsVisible &&
+                {songsVisible && songs.length == 0 && 
+                    <Empty>
+                        <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                                <Music/>
+                            </EmptyMedia>
+                            <EmptyTitle>Keine Lieder in der Bibliothek</EmptyTitle>
+                            <EmptyDescription>Füge Lieder zur Bibliothek hinzu indem du sie Bewertest oder einen Tag zuweist</EmptyDescription>
+                        </EmptyHeader>
+                    </Empty>
+                }
+                {songsVisible && songs.length > 0 &&
                     <>
                         <ScrollArea className="flex-1 min-h-0 rounded">
                             <div className="flex flex-col gap-2">
