@@ -27,6 +27,7 @@ export default function SongList({ songs }: SongListProps) {
                 style={{
                     height: rowVirtualizer.getTotalSize(),
                     position: "relative",
+                    willChange: "transform"
                 }}
             >
                 {rowVirtualizer.getVirtualItems().map((virtualRow) => {
@@ -37,9 +38,11 @@ export default function SongList({ songs }: SongListProps) {
                             key={virtualRow.key}
                             style={{
                                 position: "absolute",
-                                top: virtualRow.start,
+                                top: 0,
                                 left: 0,
                                 width: "100%",
+                                transform: `translateY(${virtualRow.start}px)`,
+                                willChange: "transform"
                             }}
                         >
                             <SongContextMenu song={song}>
