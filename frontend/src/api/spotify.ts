@@ -1,3 +1,4 @@
+import type { SpotifyPlayback } from "@/models/spotify/playback";
 import type { SpotifyPlaylist } from "@/models/spotify/playlist";
 import type { SpotifyTrack } from "@/models/spotify/track";
 
@@ -80,6 +81,18 @@ export async function getSearch(query: string): Promise<SpotifyTrack[]> {
 
     if (!response.ok) {
         throw new Error("Failed to fetch search");
+    }
+    
+    return await response.json();
+}
+
+export async function getPlayback(instance: "live" | "preview"): Promise<SpotifyPlayback> {
+    const response = await fetch(
+        `${API_URL}/playback/${instance}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch playback");
     }
     
     return await response.json();

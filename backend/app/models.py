@@ -17,7 +17,7 @@ class MetadataDatabase(BaseModel):
     songs: dict[str, MetadataRecord] = Field(default_factory=dict)
 
 class CachedTrack(BaseModel):
-    track: dict  # replace with your SpotifyTrack model
+    track: dict
     updated: datetime
 
 # API Models

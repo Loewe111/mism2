@@ -3,10 +3,22 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import spotipy
 import json, uuid
+from contextlib import asynccontextmanager
 import config, models
 import database, spotify_cache
+from poller import SpotifyPoller
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    for poller in spotify_pollers.values():
+        poller.start()
+
+    yield
+
+    for poller in spotify_pollers.values():
+        await poller.stop()
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -35,6 +47,11 @@ spotify_instances['preview'] = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth
     scope=config.SPOTIFY_SCOPES,
     cache_path=".preview.cache"
 ))
+
+spotify_pollers = {
+    name: SpotifyPoller(instance)
+    for name, instance in spotify_instances.items()
+}
 
 @app.get("/api/status")
 def api_status():
@@ -107,6 +124,16 @@ def api_spotify_search(query: str):
     try:
         results = spotify_instances['live'].search(q=query, type="track", limit=10)
         return results['tracks']['items']
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+@app.get("/api/playback/{instance}")
+def api_spotify_search(instance: str):
+    try:
+        if instance in spotify_instances:
+            return spotify_pollers[instance].current
+        else:
+            raise HTTPException(status_code=400, detail=f"Instance invalid")
     except spotipy.exceptions.SpotifyException as e:
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
 

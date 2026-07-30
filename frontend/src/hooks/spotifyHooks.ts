@@ -1,4 +1,4 @@
-import { getLibrary, getLibraryPlaylists, getPlaylistSongs, getSearch } from "@/api/spotify";
+import { getLibrary, getLibraryPlaylists, getPlayback, getPlaylistSongs, getSearch } from "@/api/spotify";
 import { useQuery } from "@tanstack/react-query";
 
 /** Get all saved playlists from Spotify */
@@ -35,5 +35,13 @@ export function useSearch(query: string | null) {
         queryFn: () => getSearch(query!), 
         staleTime: 60 * 60 * 1000,
         enabled: query !== null,
+    })
+}
+
+export function usePlayback(instance: "live" | "preview") {
+    return useQuery({
+        queryKey: ["spotify", "playback", instance], 
+        queryFn: () => getPlayback(instance!), 
+        staleTime: 10 * 1000,
     })
 }

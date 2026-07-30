@@ -6,9 +6,10 @@ import PlaylistPage from "./pages/PlaylistPage";
 import SearchPage from "./pages/SearchPage";
 import TagPage from "./pages/TagPage/TagPage";
 import LibraryPage from "./pages/LibraryPage/LibraryPage";
+import QueuePage from "./pages/QueuePage/QueuePage";
 
 export function App() {
-    const [tab, setTab] = useState<Tab>("tags");
+    const [tab, setTab] = useState<Tab>("queue");
 
     function getMainContent(selectedTab: Tab) {
         if (tab === "library") {
@@ -19,6 +20,9 @@ export function App() {
         }
         if (tab === "search") {
             return <SearchPage/>
+        }
+        if (tab === "queue") {
+            return <QueuePage/>
         }
         if (tab === "tags") {
             return <TagPage/>
