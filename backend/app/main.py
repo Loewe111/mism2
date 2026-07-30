@@ -1,4 +1,4 @@
-from fastapi import FastAPI, WebSocket, HTTPException
+from fastapi import FastAPI, WebSocket, HTTPException, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import spotipy
@@ -6,7 +6,8 @@ import json, uuid
 from contextlib import asynccontextmanager
 import config, models
 import database, spotify_cache
-from poller import SpotifyPoller
+from services.spotify_poller import SpotifyPoller
+from services.websocket_manager import WebSocketManager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI):
         await poller.stop()
 
 app = FastAPI(lifespan=lifespan)
+ws_manager = WebSocketManager()
 
 app.add_middleware(
     CORSMiddleware,
@@ -49,9 +51,32 @@ spotify_instances['preview'] = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth
 ))
 
 spotify_pollers = {
-    name: SpotifyPoller(instance)
+    name: SpotifyPoller(name, instance, ws_manager)
     for name, instance in spotify_instances.items()
 }
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await ws_manager.connect(websocket)
+
+    try:
+        while True:
+            # Wait for messages from the client
+            # (we'll ignore them for now)
+            await websocket.receive_text()
+
+    except WebSocketDisconnect:
+        ws_manager.disconnect(websocket)
+
+@app.post("/api/test")
+async def api_test():
+    await ws_manager.broadcast({
+        "type": "test",
+        "message": "Hello World"
+    })
+
+    return {"ok": True}
 
 @app.get("/api/status")
 def api_status():

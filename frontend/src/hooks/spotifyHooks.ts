@@ -41,8 +41,7 @@ export function useSearch(query: string | null) {
 export function usePlayback(instance: "live" | "preview") {
     return useQuery({
         queryKey: ["spotify", "playback", instance], 
-        queryFn: () => getPlayback(instance!), 
-        staleTime: 10 * 1000,
-        refetchInterval: 1000
+        queryFn: () => getPlayback(instance),
+        staleTime: Infinity
     })
 }

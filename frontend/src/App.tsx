@@ -1,7 +1,7 @@
 // import { Button } from "@/components/ui/button"
-import { useState } from "react"
-import NavBar from "./components/NavBar"
-import type { Tab } from "./models/tab"
+import { useState } from "react";
+import NavBar from "./components/NavBar";
+import type { Tab } from "./models/tab";
 import PlaylistPage from "./pages/PlaylistPage";
 import SearchPage from "./pages/SearchPage";
 import TagPage from "./pages/TagPage/TagPage";
