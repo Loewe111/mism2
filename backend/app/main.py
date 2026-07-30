@@ -18,23 +18,34 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-spotify = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth(
+spotify_instances: dict[str, spotipy.Spotify] = {}
+
+spotify_instances['live'] = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth(
     client_id=config.CLIENT_ID,
     client_secret=config.CLIENT_SECRET,
     redirect_uri='http://127.0.0.1:8080/callback/',
     scope=config.SPOTIFY_SCOPES,
+    cache_path=".live.cache"
+))
+
+spotify_instances['preview'] = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth(
+    client_id=config.CLIENT_ID,
+    client_secret=config.CLIENT_SECRET,
+    redirect_uri='http://127.0.0.1:8080/callback/',
+    scope=config.SPOTIFY_SCOPES,
+    cache_path=".preview.cache"
 ))
 
 @app.get("/api/status")
 def api_status():
     return {
-        "user": spotify.current_user()
+        "user": spotify_instances['live'].current_user()
     }
 
 @app.get("/api/track/{track_id}")
 def api_tracks(track_id: str):
     try:
-        results = spotify.track(track_id=track_id)
+        results = spotify_instances['live'].track(track_id=track_id)
         return results
     except spotipy.exceptions.SpotifyException as e:
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
@@ -44,10 +55,10 @@ def api_tracks(track_id: str):
 def api_library_playlists():
     try:
         playlists = []
-        results = spotify.current_user_playlists()
+        results = spotify_instances['live'].current_user_playlists()
         playlists.extend(results['items'])
         while (results['next']):
-            results = spotify.current_user_playlists(offset=results['limit'] + results['offset'] + 1)
+            results = spotify_instances['live'].current_user_playlists(offset=results['limit'] + results['offset'] + 1)
             playlists.extend(results['items'])
 
         return playlists
@@ -58,10 +69,10 @@ def api_library_playlists():
 def api_playlist(playlist_id: str):
     try:
         items = []
-        results = spotify.playlist_items(playlist_id)
+        results = spotify_instances['live'].playlist_items(playlist_id)
         items.extend(results['items'])
         while (results['next']):
-            results = spotify.next(results)
+            results = spotify_instances['live'].next(results)
             items.extend(results['items'])
         
 
@@ -73,21 +84,28 @@ def api_playlist(playlist_id: str):
 @app.post("/api/play/{instance}")
 def api_play(uri: str, instance: str):
     try:
-        spotify.start_playback(uris=[uri])
+        if instance in spotify_instances:
+            spotify_instances[instance].start_playback(uris=[uri])
+        else:
+            raise HTTPException(status_code=400, detail=f"Instance invalid")
+
     except spotipy.exceptions.SpotifyException:
         pass
 
 @app.post("/api/queue/{instance}")
 def api_queue(uri: str, instance: str):
     try:
-        spotify.add_to_queue(uri=uri)
+        if instance in spotify_instances:
+            spotify_instances[instance].add_to_queue(uri=uri)
+        else:
+            raise HTTPException(status_code=400, detail=f"Instance invalid")
     except spotipy.exceptions.SpotifyException as e:
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
 
 @app.get("/api/search")
 def api_spotify_search(query: str):
     try:
-        results = spotify.search(q=query, type="track", limit=10)
+        results = spotify_instances['live'].search(q=query, type="track", limit=10)
         return results['tracks']['items']
     except spotipy.exceptions.SpotifyException as e:
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
@@ -152,7 +170,7 @@ def api_metadata_songs_get():
 @app.put("/api/metadata/songs/{uri}")
 @app.patch("/api/metadata/songs/{uri}")
 def api_metadata_songs_set(uri: str, request: models.SetSongRequest):
-    if not spotify._is_uri(uri):
+    if not spotify_instances['live']._is_uri(uri):
         raise HTTPException(status_code=400, detail="Invalid URI")
 
     if uri not in metadata.songs:
@@ -174,7 +192,7 @@ def api_metadata_songs_set(uri: str, request: models.SetSongRequest):
 
 @app.delete("/api/metadata/songs/{uri}")
 def api_metadata_songs_delete(uri: str):
-    if not spotify._is_uri(uri):
+    if not spotify_instances['live']._is_uri(uri):
         raise HTTPException(status_code=400, detail="Invalid URI")
 
     if uri in metadata.songs:
@@ -198,7 +216,7 @@ def api_library_get():
 
     if uncached_tracks:
         for chunk in spotify_cache.chunk_list(uncached_tracks, 50):
-            tracks = spotify.tracks(
+            tracks = spotify_instances['live'].tracks(
                 chunk
             )
 
