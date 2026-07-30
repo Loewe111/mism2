@@ -15,16 +15,16 @@ export default function QueuePage() {
                     <span className="flex-1">Live</span>
                     <span className="text-sm text-muted-foreground">{live_playback?.device.name}</span>
                 </div>
-                {live_playback && <SongPlayer playback={live_playback}/>}
+                {live_playback && <SongPlayer playback={live_playback} instance="live"/>}
             </div>
             <Separator orientation="vertical"/>
             <div className="flex flex-col gap-2 w-100 min-h-0 flex-1">
                 <div className="flex gap-2 items-center mb-1">
                     <Headphones/>
                     <span className="flex-1">Vorschau</span>
-                    <span className="text-sm text-muted-foreground">{live_playback?.device.name}</span>
+                    <span className="text-sm text-muted-foreground">{preview_playback?.device.name}</span>
                 </div>
-                {preview_playback && <SongPlayer playback={preview_playback}/>}
+                {preview_playback && <SongPlayer playback={preview_playback} instance="preview"/>}
             </div>
         </div>
     )

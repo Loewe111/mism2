@@ -91,7 +91,6 @@ def api_playlist(playlist_id: str):
         while (results['next']):
             results = spotify_instances['live'].next(results)
             items.extend(results['items'])
-        
 
         return [a["item"] for a in items]
     except spotipy.exceptions.SpotifyException as e:
@@ -128,10 +127,54 @@ def api_spotify_search(query: str):
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
 
 @app.get("/api/playback/{instance}")
-def api_spotify_search(instance: str):
+def api_spotify_playback(instance: str):
     try:
         if instance in spotify_instances:
             return spotify_pollers[instance].current
+        else:
+            raise HTTPException(status_code=400, detail=f"Instance invalid")
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+@app.post("/api/playback/{instance}/pause")
+def api_spotify_pause(instance: str):
+    try:
+        if instance in spotify_instances:
+            spotify_instances[instance].pause_playback()
+            spotify_pollers[instance].invalidate()
+        else:
+            raise HTTPException(status_code=400, detail=f"Instance invalid")
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+@app.post("/api/playback/{instance}/play")
+def api_spotify_play(instance: str):
+    try:
+        if instance in spotify_instances:
+            spotify_instances[instance].start_playback()
+            spotify_pollers[instance].invalidate()
+        else:
+            raise HTTPException(status_code=400, detail=f"Instance invalid")
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+@app.post("/api/playback/{instance}/next")
+def api_spotify_next(instance: str):
+    try:
+        if instance in spotify_instances:
+            spotify_instances[instance].next_track()
+            spotify_pollers[instance].invalidate()
+        else:
+            raise HTTPException(status_code=400, detail=f"Instance invalid")
+    except spotipy.exceptions.SpotifyException as e:
+        raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
+
+@app.post("/api/playback/{instance}/previous")
+def api_spotify_previous(instance: str):
+    try:
+        if instance in spotify_instances:
+            spotify_instances[instance].previous_track()
+            spotify_pollers[instance].invalidate()
         else:
             raise HTTPException(status_code=400, detail=f"Instance invalid")
     except spotipy.exceptions.SpotifyException as e:

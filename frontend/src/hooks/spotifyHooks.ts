@@ -43,5 +43,6 @@ export function usePlayback(instance: "live" | "preview") {
         queryKey: ["spotify", "playback", instance], 
         queryFn: () => getPlayback(instance!), 
         staleTime: 10 * 1000,
+        refetchInterval: 1000
     })
 }

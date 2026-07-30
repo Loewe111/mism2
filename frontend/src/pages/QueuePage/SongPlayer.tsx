@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { useSongDataSingle } from "@/hooks/songDataHooks";
+import { useSpotifyActions } from "@/hooks/spotifyActionHooks";
 import type { SpotifyPlayback } from "@/models/spotify/playback";
 import { Ban, Pause, Play, Repeat, Repeat1, RepeatOff, Shuffle, SkipBack, SkipForward } from "lucide-react";
 
@@ -25,14 +26,16 @@ function formatDuration(ms: number): string {
 
 interface SongPlayerProps {
     playback: SpotifyPlayback;
+    instance: "live" | "preview"
 }
 
-export function SongPlayer({ playback }: SongPlayerProps) {
+export function SongPlayer({ playback, instance }: SongPlayerProps) {
     const song = useSongDataSingle(playback.item)!;
+    const actions = useSpotifyActions(instance);
 
     return (
         <SongContextMenu song={song}>
-            <div className="flex flex-col gap-2 rounded-lg border p-2">
+            <div className="flex flex-col gap-2 rounded-lg">
                 <div className="flex items-center gap-2">
                     {song.track.album.images?.[0] && (
                         <img
@@ -58,10 +61,7 @@ export function SongPlayer({ playback }: SongPlayerProps) {
                             <TagBadge key={tag.id} tag={tag}/>
                         ))}
                     </div>
-                    <div className="flex flex-col min-w-25">
-                        <span className="truncate font-medium">
-                            {formatDuration(song.track.duration_ms)}
-                        </span>
+                    <div className="flex flex-col items-end">
                         <span className="text-muted-foreground truncate text-sm">
                             {song.track.album.release_date}
                         </span>
@@ -82,9 +82,12 @@ export function SongPlayer({ playback }: SongPlayerProps) {
                         <Shuffle/>
                     </Button>
                     <Separator orientation="vertical"/>
-                    <Button size="icon"><SkipBack/></Button>
-                    <Button size="icon">{playback.is_playing ? <Pause/> : <Play/>}</Button>
-                    <Button size="icon"><SkipForward/></Button>
+                    <Button size="icon" onClick={actions.previous}><SkipBack/></Button>
+                    { playback.is_playing ? 
+                        <Button size="icon" onClick={actions.pause}><Pause/></Button> : 
+                        <Button size="icon" onClick={actions.play}><Play/></Button>
+                    }
+                    <Button size="icon" onClick={actions.next}><SkipForward/></Button>
                     <Separator orientation="vertical"/>
                     <Button size="icon-sm" variant={playback.repeat_state == "off" ? "ghost" : "secondary"}>
                         {playback.repeat_state == "off" && <RepeatOff/>}

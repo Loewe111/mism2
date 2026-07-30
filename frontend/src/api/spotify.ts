@@ -86,7 +86,7 @@ export async function getSearch(query: string): Promise<SpotifyTrack[]> {
     return await response.json();
 }
 
-export async function getPlayback(instance: "live" | "preview"): Promise<SpotifyPlayback> {
+export async function getPlayback(instance: "live" | "preview"): Promise<SpotifyPlayback | null> {
     const response = await fetch(
         `${API_URL}/playback/${instance}`
     );
@@ -96,4 +96,21 @@ export async function getPlayback(instance: "live" | "preview"): Promise<Spotify
     }
     
     return await response.json();
+}
+
+export type playbackActionTypes = "play" | "pause" | "next" | "previous"
+export interface playbackActionRequest {
+    instance: "live" | "preview";
+    action: playbackActionTypes;
+}
+
+export async function playbackAction({instance, action}: playbackActionRequest) {
+    const response = await fetch(
+        `${API_URL}/playback/${instance}/${action}`,
+        { method: "POST" }
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to do action");
+    }
 }
