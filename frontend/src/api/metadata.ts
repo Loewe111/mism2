@@ -1,7 +1,7 @@
 import type { SongMetadataRecord } from "@/models/metadata/Database";
 import type { TagColor, TagData, TagIcon } from "@/models/metadata/Tag";
 
-const API = "http://localhost:8000/api";
+const API = "/api";
 
 export async function getTags(): Promise<TagData[]> {
     const response = await fetch(`${API}/metadata/tags`);

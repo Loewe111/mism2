@@ -10,7 +10,7 @@ export default function WebSocketProvider({children}: {children: React.ReactNode
         let reconnectTimer: number;
 
         function connect() {
-            ws = new WebSocket("ws://localhost:8000/ws");
+            ws = new WebSocket(`ws://${window.location.host}/ws`);
 
             ws.onopen = () => {
                 console.debug("WebSocket connected");

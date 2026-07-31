@@ -1,6 +1,6 @@
 import spotipy
 import asyncio, time
-from services.websocket_manager import WebSocketManager
+from .websocket_manager import WebSocketManager
 
 MIN_TIMOUT = 1
 MAX_TIMEOUT = 10
@@ -23,7 +23,6 @@ class SpotifyPoller:
             now = time.monotonic()
             
             if now >= self._next_fetch:
-                print("POLLING")
                 try:
                     playback = self._instance.current_playback()
 

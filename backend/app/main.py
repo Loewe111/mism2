@@ -1,13 +1,15 @@
+from pathlib import Path
 from fastapi import FastAPI, WebSocket, HTTPException, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-import uvicorn
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 import spotipy
 import json, uuid
 from contextlib import asynccontextmanager
-import config, models
-import database, spotify_cache
-from services.spotify_poller import SpotifyPoller
-from services.websocket_manager import WebSocketManager
+from . import config, models
+from . import database, spotify_cache
+from .services.spotify_poller import SpotifyPoller
+from .services.websocket_manager import WebSocketManager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -34,20 +36,22 @@ app.add_middleware(
 
 spotify_instances: dict[str, spotipy.Spotify] = {}
 
+spotify_live_cache_handler = spotipy.CacheFileHandler(cache_path=Path(__file__).resolve().parent / ".live.cache")
 spotify_instances['live'] = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth(
     client_id=config.CLIENT_ID,
     client_secret=config.CLIENT_SECRET,
     redirect_uri='http://127.0.0.1:8080/callback/',
     scope=config.SPOTIFY_SCOPES,
-    cache_path=".live.cache"
+    cache_handler=spotify_live_cache_handler
 ))
 
+spotify_live_cache_handler = spotipy.CacheFileHandler(cache_path=Path(__file__).resolve().parent / ".preview.cache")
 spotify_instances['preview'] = spotipy.Spotify(auth_manager=spotipy.SpotifyOAuth(
     client_id=config.CLIENT_ID,
     client_secret=config.CLIENT_SECRET,
     redirect_uri='http://127.0.0.1:8080/callback/',
     scope=config.SPOTIFY_SCOPES,
-    cache_path=".preview.cache"
+    cache_handler=spotify_live_cache_handler
 ))
 
 spotify_pollers = {
@@ -323,5 +327,16 @@ def api_library_get():
 
     return result
 
-if __name__ == "__main__":
-    uvicorn.run(app)
+# Frontend Serving
+
+FRONTEND_DIST = ( Path(__file__).resolve().parents[2] / "frontend" / "dist")
+
+@app.get("/")
+async def frontend():
+    return FileResponse(FRONTEND_DIST / "index.html")
+
+app.mount(
+    "/",
+    StaticFiles(directory=FRONTEND_DIST),
+    name="dist",
+)

@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
-import models
+from . import models
 
-DATABASE_FILE = Path("metadata.json")
+DATABASE_FILE = Path(__file__).resolve().parent / "metadata.json"
 
 
 def load_database() -> models.MetadataDatabase:

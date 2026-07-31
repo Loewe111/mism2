@@ -2,7 +2,7 @@ import type { SpotifyPlayback } from "@/models/spotify/playback";
 import type { SpotifyPlaylist } from "@/models/spotify/playlist";
 import type { SpotifyTrack } from "@/models/spotify/track";
 
-const API_URL = "http://localhost:8000/api";
+const API_URL = "/api";
 
 export async function getLibraryPlaylists(): Promise<SpotifyPlaylist[]> {
     const response = await fetch(
@@ -76,7 +76,7 @@ export async function getSearch(query: string): Promise<SpotifyTrack[]> {
     if (!query.trim()) return [];
 
     const response = await fetch(
-        `${API_URL}/search/?query=${query}`
+        `${API_URL}/search?query=${query}`
     );
 
     if (!response.ok) {

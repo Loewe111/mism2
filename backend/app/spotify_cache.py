@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from models import CachedTrack
+from .models import CachedTrack
 
 spotify_cache: dict[str, CachedTrack] = {}
 
