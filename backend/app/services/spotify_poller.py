@@ -56,7 +56,7 @@ class SpotifyPoller:
             await asyncio.sleep(0.5)
 
     def invalidate(self):
-        self._next_fetch = time.monotonic() + 0.2
+        self._next_fetch = time.monotonic() + 0.5
 
     def start(self):
         if self._task is None:

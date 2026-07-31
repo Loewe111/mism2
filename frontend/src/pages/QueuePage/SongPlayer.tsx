@@ -7,6 +7,7 @@ import { useSongDataSingle } from "@/hooks/songDataHooks";
 import { useSpotifyActions } from "@/hooks/spotifyActionHooks";
 import type { SpotifyPlayback } from "@/models/spotify/playback";
 import { Ban, Pause, Play, Repeat, Repeat1, RepeatOff, Shuffle, SkipBack, SkipForward } from "lucide-react";
+import { useEffect, useState } from "react";
 
 function formatDuration(ms: number): string {
     const totalSeconds = Math.floor(ms / 1000);
@@ -26,12 +27,28 @@ function formatDuration(ms: number): string {
 
 interface SongPlayerProps {
     playback: SpotifyPlayback;
-    instance: "live" | "preview"
+    instance: "live" | "preview";
+    dataUpdatedAt: number;
 }
 
-export function SongPlayer({ playback, instance }: SongPlayerProps) {
+export function SongPlayer({ playback, instance, dataUpdatedAt }: SongPlayerProps) {
     const song = useSongDataSingle(playback.item)!;
     const actions = useSpotifyActions(instance);
+
+    const [progress, setProgress] = useState(0);
+
+    useEffect(() => {
+        function updateProgress() {
+            setProgress(playback.progress_ms + (playback.is_playing ? (Date.now() - dataUpdatedAt) : 0));
+        }
+
+        updateProgress();
+
+        if (!playback.is_playing) return;
+        const interval = setInterval(updateProgress, 200);
+
+        return () => clearInterval(interval);
+    }, [playback.is_playing, playback.progress_ms, dataUpdatedAt]);
 
     return (
         <SongContextMenu song={song}>
@@ -69,11 +86,11 @@ export function SongPlayer({ playback, instance }: SongPlayerProps) {
             
                 </div>
                 <div className="flex items-center gap-2 px-1">
-                    <span className="truncate font-medium">
-                        {formatDuration(playback.progress_ms)}
+                    <span className="truncate font-medium font-mono">
+                        {formatDuration(progress)}
                     </span>
-                    <Progress value={playback.progress_ms / song.track.duration_ms * 100} className="flex-1"></Progress>
-                    <span className="truncate font-medium">
+                    <Progress value={progress / song.track.duration_ms * 100} className="flex-1"></Progress>
+                    <span className="truncate font-medium font-mono">
                         {formatDuration(song.track.duration_ms)}
                     </span>
                 </div>

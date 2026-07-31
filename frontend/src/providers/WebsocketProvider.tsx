@@ -21,7 +21,7 @@ export default function WebSocketProvider({children}: {children: React.ReactNode
 
                 if (message.type === "playback") {
                     queryClient.setQueryData(
-                        ["playback", message.instance],
+                        ["spotify", "playback", message.instance],
                         message.state
                     );
                 }
