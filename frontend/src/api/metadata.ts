@@ -143,7 +143,7 @@ export async function getHistory(): Promise<Record<string, SongHistory>> {
 
 export async function deleteHistory() {
     const response = await fetch(
-        `${API}/metadata/history/`,
+        `${API}/metadata/history`,
         {
             method: "DELETE",
         }

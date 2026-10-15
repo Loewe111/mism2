@@ -95,7 +95,8 @@ async def api_test():
 @app.get("/api/status")
 def api_status():
     return {
-        "user": spotify_instances['live'].current_user()
+        "live": spotify_instances['live'].current_user(),
+        "preview": spotify_instances['preview'].current_user(),
     }
 
 @app.get("/api/track/{track_id}")

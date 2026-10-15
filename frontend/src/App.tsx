@@ -7,6 +7,7 @@ import SearchPage from "./pages/SearchPage";
 import TagPage from "./pages/TagPage/TagPage";
 import LibraryPage from "./pages/LibraryPage/LibraryPage";
 import QueuePage from "./pages/QueuePage/QueuePage";
+import SettingsPage from "./pages/SettingsPage/SettingsPage";
 
 export function App() {
     const [tab, setTab] = useState<Tab>("library");
@@ -26,6 +27,9 @@ export function App() {
         }
         if (tab === "tags") {
             return <TagPage/>
+        }
+        if (tab === "settings") {
+            return <SettingsPage/>
         }
         return (<span>{selectedTab}</span>)
     }

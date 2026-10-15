@@ -1,6 +1,6 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import ThemeButton from "./ThemeButton"
-import { AudioLines, Library, ListMusic, Search, Tag } from "lucide-react"
+import { AudioLines, Library, ListMusic, Search, Settings, Tag } from "lucide-react"
 import type { Tab } from "@/models/tab"
 
 interface NavBarProps {
@@ -18,7 +18,7 @@ export default function NavBar({tab, setTab}: NavBarProps) {
                     <TabsTrigger value="playlists"><ListMusic/>Playlists</TabsTrigger>
                     <TabsTrigger value="queue"><AudioLines/>Wiedergabe</TabsTrigger>
                     <TabsTrigger value="tags"><Tag/>Tags</TabsTrigger>
-                    {/* <TabsTrigger value="settings"><Settings/>Einstellungen</TabsTrigger> */}
+                    <TabsTrigger value="settings"><Settings/>Einstellungen</TabsTrigger>
                 </TabsList>
             </Tabs>
             <span className="flex-1"></span>
