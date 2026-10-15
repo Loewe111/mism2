@@ -9,7 +9,7 @@ import LibraryPage from "./pages/LibraryPage/LibraryPage";
 import QueuePage from "./pages/QueuePage/QueuePage";
 
 export function App() {
-    const [tab, setTab] = useState<Tab>("queue");
+    const [tab, setTab] = useState<Tab>("library");
 
     function getMainContent(selectedTab: Tab) {
         if (tab === "library") {
