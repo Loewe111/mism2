@@ -12,9 +12,13 @@ class MetadataRecord(BaseModel):
     tagIds: list[str] = Field(default_factory=list)
     notes: str = ""
 
+class MetadataHistory(BaseModel):
+    lastPlayed: datetime
+
 class MetadataDatabase(BaseModel):
     tags: dict[str, MetadataTag] = Field(default_factory=dict)
     songs: dict[str, MetadataRecord] = Field(default_factory=dict)
+    history: dict[str, MetadataHistory] = Field(default_factory=dict)
 
 class CachedTrack(BaseModel):
     track: dict

@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, WebSocket, HTTPException, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,6 +35,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+metadata: models.MetadataDatabase = database.load_database()
+
+def on_play(uri: str):
+    if uri not in metadata.history:
+        metadata.history[uri] = models.MetadataHistory(lastPlayed=datetime.now())
+    else:
+        metadata.history[uri].lastPlayed = datetime.now()
+    database.save_database(metadata)
+
 spotify_instances: dict[str, spotipy.Spotify] = {}
 
 spotify_live_cache_handler = spotipy.CacheFileHandler(cache_path=Path(__file__).resolve().parent / ".live.cache")
@@ -58,7 +68,7 @@ spotify_pollers = {
     name: SpotifyPoller(name, instance, ws_manager)
     for name, instance in spotify_instances.items()
 }
-
+spotify_pollers["live"].on_play = on_play
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -209,8 +219,6 @@ def api_spotify_previous(instance: str):
     except spotipy.exceptions.SpotifyException as e:
         raise HTTPException(status_code=500, detail=f"Spotify Error: {e.msg}")
 
-metadata: models.MetadataDatabase = database.load_database()
-
 # Metadata
 @app.get("/api/metadata")
 def api_metadata_get():
@@ -297,6 +305,15 @@ def api_metadata_songs_delete(uri: str):
     if uri in metadata.songs:
         del metadata.songs[uri]
 
+    database.save_database(metadata)
+
+@app.get("/api/metadata/history")
+def api_metadata_history_get():
+    return metadata.history
+
+@app.delete("/api/metadata/history")
+def api_metadata_history_get():
+    metadata.history = {}
     database.save_database(metadata)
 
 # Get Spotify Tracks for songs in metadata

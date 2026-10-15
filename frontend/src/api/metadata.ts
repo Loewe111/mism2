@@ -1,5 +1,6 @@
 import type { SongMetadataRecord } from "@/models/metadata/Database";
 import type { TagColor, TagData, TagIcon } from "@/models/metadata/Tag";
+import type { SongHistory } from "@/models/songMetadata";
 
 const API = "/api";
 
@@ -122,6 +123,29 @@ export async function deleteSong({uri}: {uri: string}) {
             headers: {
                 "Content-Type": "application/json",
             },
+        }
+    );
+
+    if (!response.ok)
+        throw new Error("Failed");
+
+    return response.json();
+}
+
+export async function getHistory(): Promise<Record<string, SongHistory>> {
+    const response = await fetch(`${API}/metadata/history`);
+
+    if (!response.ok)
+        throw new Error("Failed to fetch history");
+
+    return response.json();
+}
+
+export async function deleteHistory() {
+    const response = await fetch(
+        `${API}/metadata/history/`,
+        {
+            method: "DELETE",
         }
     );
 

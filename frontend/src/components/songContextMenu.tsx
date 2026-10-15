@@ -34,6 +34,21 @@ export function SongContextMenu({children, song}: songContextMenuProps) {
                     </div>
                 </div>
                 <ContextMenuSeparator/>
+                { song.history.lastPlayed && <>
+                    <div className="px-3 py-2 flex flex-col flex-1 min-w-25 max-w-50">
+                        <div className="flex items-center gap-1">
+                            <span className="text-muted-foreground truncate text-xs">
+                                Zuletzt gespielt:
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <span className="text-muted-foreground truncate text-xs">
+                                {new Date(song.history.lastPlayed).toLocaleString("de-DE")}
+                            </span>
+                        </div>
+                    </div>
+                    <ContextMenuSeparator/>
+                </>}
                 <ContextMenuSub>
                     <ContextMenuSubTrigger>Tags <Badge className="ml-2">{song.metadata.tagIds.length}</Badge></ContextMenuSubTrigger>
                     <ContextMenuSubContent>

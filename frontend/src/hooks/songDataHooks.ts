@@ -5,10 +5,12 @@ import type { Song } from "@/models/song";
 import { useMemo } from "react";
 import type { TagData } from "@/models/metadata/Tag";
 import type { SongMetadata } from "@/models/songMetadata";
+import { useHistory } from "./historyHooks";
 
 export function useSongDataSingle(track?: SpotifyTrack): Song | undefined {
     const { data: metadataSongs = {} } = useSongs();
     const { data: metadataTags = [] } = useTags();
+    const { data: metadataHistory = {}} = useHistory();
 
     return useMemo(() => {
         if (!track) return;
@@ -34,17 +36,21 @@ export function useSongDataSingle(track?: SpotifyTrack): Song | undefined {
             }
         }
 
+        const history = metadataHistory[track.uri] || {};
+        
         return {
             track,
-            metadata: metadata
+            metadata: metadata,
+            history: history
         };
 
-    }, [track, metadataSongs, metadataTags]);
+    }, [track, metadataSongs, metadataTags, metadataHistory]);
 }
 
 export function useSongData(tracks: SpotifyTrack[]) {
     const { data: metadataSongs = {} } = useSongs();
     const { data: metadataTags = [] } = useTags();
+    const { data: metadataHistory = {}} = useHistory();
 
     const songs: Song[] = useMemo(() => {
         const tagMap = new Map(
@@ -70,13 +76,16 @@ export function useSongData(tracks: SpotifyTrack[]) {
                 }
             }
 
+            const history = metadataHistory[track.uri] || {};
+
             return {
                 track,
-                metadata: metadata
+                metadata: metadata,
+                history
             };
         });
 
-    }, [tracks, metadataSongs, metadataTags]);
+    }, [tracks, metadataSongs, metadataTags, metadataHistory]);
 
     return songs
 }

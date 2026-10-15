@@ -6,3 +6,7 @@ export interface SongMetadata {
     tagIds: string[];
     notes: string;
 }
+
+export interface SongHistory {
+    lastPlayed?: string;
+}

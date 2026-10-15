@@ -1,6 +1,7 @@
 import spotipy
 import asyncio, time
 from .websocket_manager import WebSocketManager
+from typing import Callable
 
 MIN_TIMOUT = 1
 MAX_TIMEOUT = 10
@@ -11,6 +12,7 @@ class SpotifyPoller:
     _instance: spotipy.Spotify
     _state: dict | None = None
     _timeout: float = DEFAULT_TIMEOUT
+    on_play: Callable | None = None
 
     def __init__(self, name: str, instance: spotipy.Spotify, ws_manager: WebSocketManager):
         self._name = name
@@ -37,6 +39,9 @@ class SpotifyPoller:
 
                     if changed and playback is not None and playback.get("item") is not None:
                         self._state = playback
+                        if self.on_play is not None:
+                            self.on_play(playback["item"]["uri"])
+
                     elif self._state is not None:
                         self._state['is_playing'] = False
 

@@ -17,4 +17,5 @@ def load_database() -> models.MetadataDatabase:
 
 def save_database(db: models.MetadataDatabase):
     with DATABASE_FILE.open("w", encoding="utf-8") as f:
-        json.dump(db.model_dump(), f, indent=4, ensure_ascii=False)
+        json_data = db.model_dump_json(indent=4)
+        f.write(json_data)

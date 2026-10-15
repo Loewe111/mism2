@@ -1,4 +1,4 @@
-import { Ban, Headphones, ListEnd, ListVideo, Star } from "lucide-react";
+import { Ban, CheckCheck, Headphones, ListEnd, ListVideo, Star } from "lucide-react";
 import type { Song } from "../models/song";
 import { Button } from "./ui/button";
 import { ButtonGroup } from "./ui/button-group";
@@ -44,6 +44,7 @@ export default function SongComplex({ song }: SongProps) {
                     {song.track.name}
                 </span>
                 <div className="flex items-center gap-1">
+                    {song.history.lastPlayed && <CheckCheck className="text-destructive" size={14}/>}
                     {song.track.explicit && <Ban className="text-destructive" size={14}/>}
                     <span className="text-muted-foreground truncate text-sm">
                         {song.track.artists.map(a => a.name).join(", ")}
