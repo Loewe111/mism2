@@ -18,7 +18,7 @@ export default function SettingsAbout() {
                     <ItemDescription>2026 &copy; Lion Melser</ItemDescription>
                     <Separator/>
                     <ItemDescription className="flex gap-1 items-center"><GitBranch size={16}/>Branch: {info.branch}</ItemDescription>
-                    <ItemDescription className="flex gap-1 items-center"><GitCommit size={16}/>Commit: {info.commit}</ItemDescription>
+                    <ItemDescription className="flex gap-1 items-center"><GitCommit size={16}/>Commit: {info.commit} {info.dirty ? "*":""}</ItemDescription>
                     <ItemDescription className="flex gap-1 items-center"><Calendar1 size={16}/>Build Date: {new Date(info.buildDate).toLocaleString()}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
