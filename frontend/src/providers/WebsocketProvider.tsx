@@ -24,6 +24,11 @@ export default function WebSocketProvider({children}: {children: React.ReactNode
                         ["spotify", "playback", message.instance],
                         message.state
                     );
+                    if (message.instance == "live") {
+                        queryClient.invalidateQueries({
+                            queryKey: ["metadata", "history"],
+                        });
+                    }
                 }
             };
 

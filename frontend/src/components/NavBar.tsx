@@ -10,7 +10,8 @@ interface NavBarProps {
 
 export default function NavBar({tab, setTab}: NavBarProps) {
     return (
-        <nav className="flex gap-2 w-full">
+        <nav className="flex gap-2 w-full items-center">
+            <img src="/mism2icon.svg" className="h-8 w-8 hover:animate-[spin_0.3s_linear_infinite]"/>
             <Tabs defaultValue="library" value={tab} onValueChange={setTab}>
                 <TabsList>
                     <TabsTrigger value="library"><Library/>Bibliothek</TabsTrigger>
